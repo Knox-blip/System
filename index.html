@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The System</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#02050d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="System">
+<meta name="claude:search" content="A personal leveling System that turns real life into an RPG: clear daily quests and side quests to earn XP, gold and stat points, level up and climb from E rank to S rank. Missing a daily quest at midnight triggers a penalty with XP and HP loss and a penalty quest. Dark screen with glowing blue holographic notification windows, like a game HUD or habit tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Oxanium:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#02050d;--ink:#e6f3ff;--dim:#8eb2d6;--line:#58c4ff;--glow:rgba(56,160,255,.5);--blue:#3fa9ff;--red:#ff4258;--gold:#ffd166;--ok:#7dffb2}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:radial-gradient(ellipse 120% 60% at 50% -10%,#0d2552 0%,#050b1c 45%,var(--bg) 80%) fixed,var(--bg);color:var(--ink);font:500 17px/1.5 Rajdhani,"Segoe UI",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(120,190,255,.035) 0 1px,transparent 1px 3px);z-index:0}
+button,input,select{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding:10px max(16px,calc(50% - 600px));background:rgba(2,6,16,.85);backdrop-filter:blur(6px);border-bottom:1px solid rgba(88,196,255,.35);box-shadow:0 0 18px rgba(56,160,255,.25)}
+.brand{font:800 22px Oxanium,sans-serif;letter-spacing:.18em;color:#cfeeff;text-shadow:0 0 10px var(--blue)}
+#hdr{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:16px;color:var(--dim)}
+#hdr b{color:var(--ink);font-weight:700}
+main{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:24px 16px 60px;display:grid;gap:28px}
+.grid{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.g1{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.win{position:relative;padding:22px clamp(16px,3vw,28px);background:linear-gradient(180deg,rgba(13,32,70,.86),rgba(4,12,30,.92));border:1px solid var(--line);border-radius:3px;box-shadow:0 0 0 1px rgba(88,196,255,.18),0 0 26px var(--glow),inset 0 0 34px rgba(56,160,255,.16)}
+.win::before,.win::after{content:"";position:absolute;width:20px;height:20px;border:3px solid #c8ecff;filter:drop-shadow(0 0 4px var(--line))}
+.win::before{top:-5px;left:-5px;border-right:0;border-bottom:0}
+.win::after{bottom:-5px;right:-5px;border-left:0;border-top:0}
+.win.red{--line:#ff5a6e;--glow:rgba(255,50,80,.5);background:linear-gradient(180deg,rgba(70,10,22,.9),rgba(28,4,10,.94))}
+.win.red::before,.win.red::after{border-color:#ffc9d0}
+.nh{display:flex;justify-content:center;margin:0 0 18px}
+.nh>span{display:inline-flex;align-items:center;gap:12px;padding:5px 20px;border:1px solid var(--line);font:700 20px Oxanium,sans-serif;letter-spacing:.12em;text-transform:uppercase;text-shadow:0 0 10px var(--line);box-shadow:inset 0 0 14px var(--glow)}
+.ex{display:inline-grid;place-items:center;width:28px;height:28px;border:2px solid currentColor;border-radius:50%;font-size:16px}
+.sub{text-align:center;color:var(--dim);margin:-8px 0 18px;font-size:16px}
+.glow{text-shadow:0 0 10px var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:8px 16px;background:rgba(63,169,255,.1);border:1px solid var(--line);border-radius:2px;color:var(--ink);font-weight:700;font-size:16px;cursor:pointer;transition:box-shadow .2s,background .2s}
+.btn:hover{background:rgba(63,169,255,.22);box-shadow:0 0 14px var(--glow)}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:15px}
+.btn.red{--line:#ff5a6e;--glow:rgba(255,50,80,.5);background:rgba(255,60,80,.14)}
+.btn[disabled]{opacity:.35;cursor:not-allowed;box-shadow:none}
+input,select{min-height:44px;padding:8px 10px;font-size:16px;background:rgba(0,10,28,.75);border:1px solid rgba(88,196,255,.5);border-radius:2px}
+.bar{height:12px;background:rgba(255,255,255,.06);border:1px solid rgba(88,196,255,.35);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1b5fff,#5fd3ff);box-shadow:0 0 12px var(--blue);transition:width .7s}
+.bar.hp i{background:linear-gradient(90deg,#c4122f,#ff6b81);box-shadow:0 0 12px #ff4258}
+.bar.mp i{background:linear-gradient(90deg,#1f3fff,#7f9dff)}
+.bar.thin{height:6px}
+.lbl{display:flex;justify-content:space-between;gap:10px;font-size:15px;color:var(--dim);margin:12px 0 4px}
+.lbl b{color:var(--ink)}
+/* daily */
+.task{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:12px 0;border-bottom:1px dashed rgba(88,196,255,.25)}
+.task:last-of-type{border-bottom:0}
+.tname{font-size:19px;font-weight:700}
+.tname small{font-size:14px;color:var(--dim);font-weight:600;margin-left:6px}
+.count{font:600 18px Oxanium,sans-serif;white-space:nowrap}
+.task.done .tname,.task.done .count{color:var(--ok);text-shadow:0 0 8px rgba(125,255,178,.6)}
+.task.done .bar i{background:linear-gradient(90deg,#16b86a,#7dffb2);box-shadow:0 0 12px #3ee88f}
+.ctl{display:flex;gap:6px;justify-content:flex-end}
+.task .bar{grid-column:1/-1}
+.edit{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr) auto;gap:6px;padding:8px 0}
+@media(max-width:600px){.edit{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.edit input:first-child{grid-column:1/-1}}
+.timer{margin-top:18px;text-align:center}
+.timer .t{font:800 clamp(30px,6vw,44px)/1.1 Oxanium,sans-serif;text-shadow:0 0 14px var(--line)}
+.warn{color:#ff8a98;font-size:15px;margin-top:6px}
+.cleared{text-align:center;margin-top:16px;color:var(--ok);font:700 20px Oxanium,sans-serif;text-shadow:0 0 10px rgba(125,255,178,.7)}
+/* status */
+.shead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center}
+.lv{text-align:center}
+.lv .n{font:800 64px/1 Oxanium,sans-serif;text-shadow:0 0 18px var(--line)}
+.lv small{display:block;color:var(--dim);font-size:15px}
+.rank{width:76px;height:76px;display:grid;place-items:center;border:2px solid var(--line);font:800 44px Oxanium,sans-serif;transform:rotate(45deg);box-shadow:0 0 18px var(--glow),inset 0 0 18px var(--glow)}
+.rank span{transform:rotate(-45deg);text-shadow:0 0 12px var(--line)}
+.who{font-size:15px;color:var(--dim)}
+.who b{display:block;font-size:24px;color:var(--ink);line-height:1.15}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px;text-align:center}
+.kv div{border:1px solid rgba(88,196,255,.3);padding:8px 4px;background:rgba(0,10,28,.4)}
+.kv b{display:block;font:700 22px Oxanium,sans-serif}
+.kv span{font-size:14px;color:var(--dim)}
+.cond{margin-top:14px;text-align:center;font-weight:700}
+.cond.bad{color:#ff8a98;text-shadow:0 0 8px rgba(255,66,88,.7)}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.stat{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border:1px solid rgba(88,196,255,.3);background:rgba(0,10,28,.4)}
+.stat b{font:800 22px Oxanium,sans-serif}
+.stat span{color:var(--dim);font-size:14px;display:block}
+.pts{text-align:center;margin:14px 0 0;color:var(--dim)}
+.pts b{color:var(--gold);font-size:22px}
+/* lists */
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 0;border-bottom:1px dashed rgba(88,196,255,.25)}
+.row .grow{flex:1 1 180px}
+.qr{display:inline-grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);font:800 17px Oxanium,sans-serif;flex:none}
+.qr.S,.qr.A{color:var(--gold);border-color:var(--gold)}
+.meta{color:var(--dim);font-size:14px}
+.add{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.add input{flex:1 1 180px}
+.empty{color:var(--dim);text-align:center;padding:12px 0}
+.ach{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.ach button{text-align:left;padding:10px 12px;background:rgba(0,10,28,.4);border:1px solid rgba(88,196,255,.3);cursor:pointer;min-height:44px}
+.ach button.on{border-color:var(--gold);box-shadow:0 0 12px rgba(255,209,102,.35)}
+.ach button[disabled]{opacity:.4;cursor:default}
+.ach b{display:block;font-size:17px}
+.ach span{font-size:14px;color:var(--dim)}
+.log{max-height:320px;overflow:auto;font-size:15px}
+.log div{padding:5px 0;border-bottom:1px solid rgba(88,196,255,.12)}
+.log time{color:var(--dim);margin-right:8px;font-size:14px}
+.set{display:grid;gap:12px}
+.set textarea{width:100%;min-height:80px;background:rgba(0,10,28,.75);border:1px solid rgba(88,196,255,.5);color:var(--ink);font:14px/1.4 Consolas,monospace;padding:8px}
+.pbanner{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.pbanner h3{margin:0;font:800 22px Oxanium,sans-serif;color:#ffc9d0;text-shadow:0 0 12px var(--red)}
+.pbanner p{margin:4px 0 0}
+.note{font-size:14px;color:var(--dim);text-align:center;margin-top:10px}
+/* modal */
+#modal .ov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(0,3,10,.72);backdrop-filter:blur(3px)}
+#modal .win{width:100%;max-width:500px;animation:unfold .55s ease-out;max-height:90vh;overflow:auto}
+#modal .body{font-size:18px;text-align:center}
+#modal .body p{margin:8px 0}
+#modal .acts{display:flex;justify-content:center;gap:10px;margin-top:20px;flex-wrap:wrap}
+#modal .big{font:800 72px/1 Oxanium,sans-serif;text-shadow:0 0 22px var(--line);margin:6px 0}
+#modal ul{list-style:none;padding:0;margin:10px 0;text-align:left}
+#modal li{padding:4px 0;border-bottom:1px dashed rgba(88,196,255,.25)}
+.rw{color:var(--gold)}
+@keyframes unfold{0%{transform:scale(.5,.02);opacity:0}45%{transform:scale(1,.02);opacity:1}100%{transform:none}}
+#toast{position:fixed;right:16px;bottom:16px;z-index:40;display:grid;gap:8px;max-width:min(360px,calc(100vw - 32px))}
+#toast div{padding:10px 16px;background:rgba(6,18,42,.95);border:1px solid var(--line);box-shadow:0 0 16px var(--glow);font-weight:700;animation:slide .35s}
+@keyframes slide{from{transform:translateX(30px);opacity:0}}
+/* phone app */
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+button{touch-action:manipulation}
+.top{padding-top:calc(10px + env(safe-area-inset-top));padding-left:max(16px,env(safe-area-inset-left),calc(50% - 600px));padding-right:max(16px,env(safe-area-inset-right),calc(50% - 600px))}
+main{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+#toast{bottom:calc(16px + env(safe-area-inset-bottom))}
+.times{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.times label{display:grid;gap:4px;font-size:15px;color:var(--dim)}
+.install{display:none}
+.install.show{display:block}
+#nStat b{color:var(--ink)}
+@media(max-width:600px){.task{grid-template-columns:minmax(0,1fr)}.ctl .count{margin-right:auto!important}.ctl .btn.sm{min-height:44px;min-width:52px}.top{gap:2px 14px}.brand{font-size:19px}#hdr{font-size:15px;gap:2px 12px}.lv .n{font-size:52px}.rank{width:62px;height:62px;font-size:36px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand">SYSTEM</div><div id="hdr"></div></header>
+<main>
+  <div class="win install" id="install">
+    <div class="nh"><span><i class="ex">!</i>Install the System</span></div>
+    <p class="sub" style="margin:0">On iPhone: tap the <b>Share</b> button in Safari, then <b>Add to Home Screen</b>. Open the System from its new icon to turn on notifications.</p>
+  </div>
+  <div id="pen"></div>
+  <section class="grid g1">
+    <div class="win" id="dailyWin"></div>
+    <div class="win" id="statusWin"></div>
+  </section>
+  <section class="grid g2">
+    <div class="win" id="statsWin"></div>
+    <div class="win">
+      <div class="nh"><span>Side quests</span></div>
+      <p class="sub">One-off goals. Harder rank, bigger reward.</p>
+      <div id="sq"></div>
+      <form class="add" id="sqf">
+        <input id="sqName" placeholder="New quest, e.g. Finish the report" aria-label="Side quest name" maxlength="80">
+        <select id="sqRank" aria-label="Quest rank"><option>E</option><option>D</option><option selected>C</option><option>B</option><option>A</option><option>S</option></select>
+        <button class="btn">Add quest</button>
+      </form>
+    </div>
+  </section>
+  <section class="grid g2">
+    <div class="win">
+      <div class="nh"><span>Store</span></div>
+      <p class="sub">Spend the gold you earn on real-life rewards.</p>
+      <div id="shop"></div>
+      <form class="add" id="shf">
+        <input id="shName" placeholder="Reward, e.g. Movie night" aria-label="Reward name" maxlength="60">
+        <input id="shCost" type="number" min="1" value="100" style="flex:0 1 110px" aria-label="Cost in gold">
+        <button class="btn">Add reward</button>
+      </form>
+    </div>
+    <div class="win">
+      <div class="nh"><span>Titles</span></div>
+      <p class="sub">Unlock titles by playing. Tap one to equip it.</p>
+      <div class="ach" id="ach"></div>
+    </div>
+  </section>
+  <section class="grid">
+    <div class="win">
+      <div class="nh"><span><i class="ex">!</i>Phone alerts</span></div>
+      <p class="sub">The System warns you before the Penalty strikes.</p>
+      <div class="set">
+        <div class="times">
+          <label>Quest arrives<input type="time" id="tArrive" value="07:00"></label>
+          <label>Warning<input type="time" id="tWarn" value="21:00"></label>
+          <label>Final warning<input type="time" id="tFinal" value="23:00"></label>
+        </div>
+        <p id="nStat" class="note" style="text-align:left;margin:0"></p>
+        <div class="add" style="margin:0">
+          <button class="btn" data-a="nperm" id="nBtn">Turn on notifications</button>
+          <button class="btn" data-a="ntest">Send a test alert</button>
+          <button class="btn" data-a="ics">Add alerts to iPhone Calendar</button>
+        </div>
+        <p class="note" style="text-align:left;margin:0">If the Calendar button only downloads a file, open it from Safari's downloads, or use the <a href="system-reminders.ics" style="color:var(--line)">ready-made alerts</a> (7:00, 21:00 and 23:00).</p>
+        <p class="note" style="text-align:left;margin:0"><b>Notifications</b> show while the System is open or was just in use. <b>Calendar alerts</b> ring every day at the times above even when the app is closed, so add them once and you'll never miss the Daily Quest.</p>
+      </div>
+    </div>
+  </section>
+  <section class="grid g2">
+    <div class="win">
+      <div class="nh"><span>System log</span></div>
+      <div class="log" id="log"></div>
+    </div>
+    <div class="win">
+      <div class="nh"><span>Settings</span></div>
+      <div class="set">
+        <div class="add" style="margin:0"><input id="nameIn" placeholder="Player name" aria-label="Player name" maxlength="30"><button class="btn" data-a="rename">Rename</button></div>
+        <div class="add" style="margin:0"><button class="btn" data-a="sound" id="soundBtn">Sound: on</button><button class="btn" data-a="copy">Copy save code</button></div>
+        <textarea id="impIn" placeholder="Paste a save code here to restore your progress" aria-label="Save code to import"></textarea>
+        <div class="add" style="margin:0"><button class="btn" data-a="import">Import save</button><button class="btn red" data-a="reset">Reset everything</button></div>
+        <p class="note" style="text-align:left">Progress is saved in this browser only. Copy your save code now and then to keep a backup or move to another device.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="modal"></div>
+<div id="toast"></div>
+<script>
+{
+const KEY='player-system-v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dstr(new Date());
+const parseD=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const daysBetween=(a,b)=>Math.round((parseD(b)-parseD(a))/864e5);
+const STATS={str:['STR','Strength'],agi:['AGI','Agility'],vit:['VIT','Vitality'],int:['INT','Intelligence'],per:['PER','Perception']};
+const RANKS=[['E',1,'Unawakened'],['D',10,'Apprentice'],['C',20,'Fighter'],['B',35,'Veteran'],['A',50,'Elite'],['S',70,'Transcendent']];
+const rankOf=l=>RANKS.filter(r=>l>=r[1]).pop();
+const need=l=>Math.round(60*l**1.25)+40;
+const QR={E:[20,10],D:[40,20],C:[80,40],B:[150,75],A:[300,150],S:[600,300]};
+const PENS=['Do 100 burpees, in as many sets as you need','Deep-clean and organize your room','No phone or social media for the next 3 hours','Go for a 30-minute run or brisk walk','Write one page on why the quest failed and what changes tomorrow','Take a cold shower and do 50 squats'];
+const ACH=[
+ ['first','First Step','Clear your first Daily Quest',s=>s.clears>=1],
+ ['streak3','Unbroken','Reach a 3-day streak',s=>s.best>=3],
+ ['streak7','Iron Will','Reach a 7-day streak',s=>s.best>=7],
+ ['streak30','Relentless','Reach a 30-day streak',s=>s.best>=30],
+ ['lv10','Rising Player','Reach level 10',s=>s.level>=10],
+ ['rankC','Proven','Reach C rank',s=>s.level>=20],
+ ['rankA','Elite of Elites','Reach A rank',s=>s.level>=50],
+ ['rankS','Peak of Humanity','Reach S rank',s=>s.level>=70],
+ ['survivor','Survivor','Clear a Penalty Quest',s=>s.penCleared>=1],
+ ['hunter','Quest Hunter','Clear 10 side quests',s=>s.sideDone>=10],
+ ['rich','Hoarder','Hold 1,000 gold at once',s=>s.gold>=1000]
+];
+const T=(name,target,unit,stat)=>({id:uid(),name,target,unit,stat,prog:0,got:false});
+function fresh(){return{v:1,name:'',level:1,xp:0,total:0,stats:{str:10,agi:10,vit:10,int:10,per:10},points:0,gold:0,hp:200,mp:150,
+ daily:[T('Push-ups',50,'reps','str'),T('Walk or run',5,'km','agi'),T('Drink water',8,'glasses','vit'),T('Read',20,'pages','int'),T('Study or practice a skill',60,'min','int'),T('Meditate',10,'min','per')],
+ dailyDate:today(),claimed:false,
+ quests:[{id:uid(),name:'Clean and organize your desk',rank:'E'},{id:uid(),name:'Finish one chapter of a course',rank:'C'}],
+ shop:[{id:uid(),name:'Watch one episode',cost:60},{id:uid(),name:'One hour of gaming',cost:100},{id:uid(),name:'Favourite meal out',cost:250}],
+ penalty:null,streak:0,best:0,lastClear:null,clears:0,sideDone:0,penCleared:0,titles:[],title:'',log:[],sound:true,seen:'',alerts:{arrive:'07:00',warn:'21:00',final:'23:00'},warned:{d:'',w:0,f:0}}}
+const maxHp=()=>100+S.stats.vit*10, maxMp=()=>50+S.stats.int*10;
+let S, editing=false;
+
+function load(){try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(d&&d.v)return d}}catch(e){}return null}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function log(msg){S.log.unshift({t:Date.now(),msg});S.log.length=Math.min(S.log.length,80)}
+
+/* sound */
+let ac;
+function beep(kind){if(!S||!S.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+ const seq=kind==='red'?[[220,0],[165,.18]]:kind==='up'?[[660,0],[880,.1],[1320,.2]]:[[880,0],[1320,.12]];
+ seq.forEach(([f,t])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=kind==='red'?'sawtooth':'sine';o.frequency.value=f;
+  const s=ac.currentTime+t;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.12,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+.35);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+.4)})}catch(e){}}
+
+/* notifications */
+const Q=[];let open=false;
+function notify(n){Q.push(n);if(!open)nextN();
+ if(n.push||document.hidden){const d=document.createElement('div');d.innerHTML=n.body;d.querySelectorAll('input,button').forEach(x=>x.remove());
+  pushN(n.title||'Notification',d.textContent.replace(/\s+/g,' ').trim().slice(0,200))}}
+/* native phone notifications */
+const canN=()=>'Notification' in window;
+async function pushN(title,body){
+ if(!canN()||Notification.permission!=='granted')return false;
+ const opt={body,icon:'icon-192.png',badge:'icon-192.png',tag:'system-'+title,renotify:true,vibrate:[120,60,120]};
+ try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+  if(r){await r.showNotification('[SYSTEM] '+title,opt);return true}
+  new Notification('[SYSTEM] '+title,opt);return true}catch(e){return false}
+}
+function nStatus(){
+ const el=$('#nStat'),btn=$('#nBtn');if(!el)return;
+ const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ let s;
+ if(!canN())s=ios&&!standalone?'Add the System to your Home Screen first, then open it from the icon to turn on notifications.':'This browser cannot show notifications. Use the Calendar alerts instead.';
+ else if(Notification.permission==='granted')s='Notifications: <b>on</b>';
+ else if(Notification.permission==='denied')s='Notifications are blocked. Turn them on in iPhone Settings → Notifications → System.';
+ else s='Notifications: <b>off</b>. Tap the button to allow them.';
+ el.innerHTML=s;btn.disabled=!canN()||Notification.permission!=='default';
+ $('#install').classList.toggle('show',ios&&!standalone);
+}
+/* Calendar alerts that fire even when the app is closed */
+function buildICS(){
+ const now=new Date(),ymd=dstr(now).replace(/-/g,''),stamp=now.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+ const ic=s=>String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+ const list=S.daily.map(d=>`- ${d.name}: ${d.target} ${d.unit}`).join('\n');
+ const ev=(key,time,sum,desc)=>{const[h,m]=time.split(':');return['BEGIN:VEVENT',`UID:system-${key}@level-up-app`,`DTSTAMP:${stamp}`,`DTSTART:${ymd}T${h}${m}00`,'DURATION:PT5M','RRULE:FREQ=DAILY',
+  `SUMMARY:${ic(sum)}`,`DESCRIPTION:${ic(desc)}`,'TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${ic(sum)}`,'TRIGGER:PT0M','END:VALARM','END:VEVENT'].join('\r\n')};
+ const A=S.alerts;
+ return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//The System//Level Up//EN','CALSCALE:GREGORIAN','X-WR-CALNAME:The System',
+  ev('arrive',A.arrive,'[SYSTEM] The Daily Quest has arrived',`Daily Quest:\n${list}\n\nLeaving it unfinished at midnight will trigger the Penalty.`),
+  ev('warn',A.warn,'[SYSTEM] Warning: Daily Quest incomplete',`If the Daily Quest is not complete, finish it before midnight.\n\n${list}`),
+  ev('final',A.final,'[SYSTEM] Final warning: the Penalty is near',`Time is almost up. An unfinished Daily Quest at 00:00 triggers the Penalty.`),
+  'END:VCALENDAR'].join('\r\n')+'\r\n';
+}
+function downloadICS(){
+ const ics=buildICS();
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='system-quests.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+}
+/* in-app timed warnings */
+function checkWarn(){
+ if(!S.name||S.claimed)return;
+ const t=today(),n=new Date(),hm=pad(n.getHours())+':'+pad(n.getMinutes());
+ if(S.warned.d!==t)S.warned={d:t,w:0,f:0};
+ const left_=left().slice(0,5);
+ if(!S.warned.f&&hm>=S.alerts.final){S.warned.f=1;S.warned.w=1;save();
+  notify({title:'Final warning',kind:'red',push:true,body:`<p>Only <b>${left_}</b> remain.</p><p>The Daily Quest is incomplete. At midnight the Penalty begins.</p>`})}
+ else if(!S.warned.w&&hm>=S.alerts.warn){S.warned.w=1;save();
+  const rest=S.daily.filter(d=>d.prog<d.target);
+  notify({title:'Warning',kind:'red',push:true,body:`<p>The Daily Quest is incomplete. <b>${left_}</b> remain.</p><ul>${rest.map(d=>`<li>${esc(d.name)} <span class="meta" style="float:right">${d.prog} / ${d.target} ${esc(d.unit)}</span></li>`).join('')}</ul>`})}
+}
+function nextN(){const n=Q.shift();if(!n){open=false;$('#modal').innerHTML='';return}open=true;
+ $('#modal').innerHTML=`<div class="ov" role="dialog" aria-modal="true"><div class="win ${n.kind==='red'?'red':''}">
+ <div class="nh"><span><i class="ex">!</i>${esc(n.title||'Notification')}</span></div>
+ <div class="body">${n.body}</div><div class="acts">${(n.btns||[['OK','ok']]).map(([l,a],i)=>`<button class="btn ${n.kind==='red'?'red':''}" data-m="${i}">${esc(l)}</button>`).join('')}</div></div></div>`;
+ beep(n.kind);n._btns=n.btns||[['OK','ok']];$('#modal').dataset.cur='1';curN=n;
+ setTimeout(()=>{const f=$('#modal input')||$('#modal .btn');f&&f.focus()},60)}
+let curN=null;
+function toast(msg){const d=document.createElement('div');d.textContent=msg;$('#toast').appendChild(d);setTimeout(()=>d.remove(),2600)}
+
+/* core */
+function gain(x,why){
+ if(S.penalty)x=Math.floor(x/2);
+ if(x<=0)return;
+ const r0=rankOf(S.level)[0];
+ S.xp+=x;S.total+=x;toast(`+${x} XP${why?' · '+why:''}`);
+ while(S.xp>=need(S.level)){S.xp-=need(S.level);S.level++;S.points+=3;S.hp=maxHp();S.mp=maxMp();log(`Level up → ${S.level}`);
+  notify({title:'Level up',kind:'up',body:`<p>You have leveled up.</p><div class="big">LV. ${S.level}</div><p class="rw">+3 stat points · HP and MP fully restored</p>`})}
+ const r1=rankOf(S.level);
+ if(r1[0]!==r0){log(`Rank up → ${r1[0]}`);notify({title:'Rank up',kind:'up',body:`<p>Your rank has been re-evaluated.</p><div class="big">${r1[0]}-RANK</div><p>Class: <b>${r1[2]}</b></p>`})}
+ checkAch();
+}
+function checkAch(){ACH.forEach(([id,name,desc,f])=>{if(!S.titles.includes(id)&&f(S)){S.titles.push(id);log(`Title unlocked: ${name}`);
+ notify({title:'Title acquired',kind:'up',body:`<p>You have acquired the title</p><div class="big" style="font-size:34px">${esc(name)}</div><p class="meta">${esc(desc)}</p>`})}})}
+function setProg(t,v){
+ t.prog=Math.max(0,Math.min(t.target,v));
+ if(t.prog>=t.target&&!t.got){t.got=true;S.gold+=5;gain(10+S.level,t.name)}
+ if(!S.claimed&&S.daily.length&&S.daily.every(d=>d.prog>=d.target))claimDaily();
+ save();render();
+}
+function claimDaily(){
+ S.claimed=true;S.clears++;
+ S.streak=(S.lastClear&&daysBetween(S.lastClear,today())===1)?S.streak+1:1;
+ S.lastClear=today();S.best=Math.max(S.best,S.streak);
+ const st=[...new Set(S.daily.map(d=>d.stat))];st.forEach(k=>S.stats[k]++);
+ const g=30+S.level*2, xp=40+S.level*8;S.gold+=g;S.hp=maxHp();S.mp=maxMp();
+ log(`Daily Quest cleared (streak ${S.streak})`);
+ notify({title:'Quest complete',kind:'up',body:`<p>You have completed the Daily Quest.</p><p class="meta">Rewards</p><ul>
+  <li class="rw">+${S.penalty?Math.floor(xp/2):xp} XP${S.penalty?' (halved by Penalty)':''}</li><li class="rw">+${g} gold</li>
+  <li class="rw">${st.map(k=>'+1 '+STATS[k][0]).join(' · ')}</li><li class="rw">HP and MP fully restored</li><li>Streak: <b>${S.streak}</b> day${S.streak>1?'s':''}</li></ul>`});
+ gain(xp,'Daily Quest');
+}
+function penalize(fails,date){
+ const loss=Math.round(need(S.level)*0.15*fails), dmg=Math.round(maxHp()*0.35*fails);
+ S.xp-=loss;let lvl='';
+ while(S.xp<0){if(S.level>1){S.level--;S.xp+=need(S.level);lvl=`<li>Level dropped to <b>${S.level}</b></li>`}else S.xp=0}
+ S.hp-=dmg;S.streak=0;
+ if(S.hp<=0){S.hp=Math.round(maxHp()*0.5);if(S.level>1){S.level--;S.xp=Math.min(S.xp,need(S.level)-1);lvl=`<li>HP depleted: level dropped to <b>${S.level}</b></li>`}}
+ const task=S.penalty?S.penalty.task:PENS[Math.floor(Math.random()*PENS.length)];
+ S.penalty={task,date,fails:(S.penalty?.fails||0)+fails};
+ log(`Penalty: Daily Quest failed (${date})`);
+ notify({title:'Penalty',kind:'red',body:`<p>The Daily Quest of <b>${esc(date)}</b> was not completed${fails>1?` and ${fails-1} more day(s) were missed`:''}.</p>
+  <ul><li>−${loss} XP</li><li>−${dmg} HP</li><li>Streak reset to 0</li>${lvl}</ul>
+  <p>Penalty Quest assigned:</p><p style="font-size:21px;font-weight:700;color:#ffc9d0">${esc(task)}</p>
+  <p class="meta">Until it is cleared, every XP gain is halved.</p>`,btns:[['Accept','ok']],push:true});
+}
+function rollover(){
+ const t=today();if(S.dailyDate===t)return false;
+ const gap=daysBetween(S.dailyDate,t);
+ if(gap>0){const fails=(S.claimed?0:1)+Math.min(gap-1,6);if(fails>0&&S.name)penalize(fails,S.dailyDate)}
+ S.daily.forEach(d=>{d.prog=0;d.got=false});S.dailyDate=t;S.claimed=false;save();return true;
+}
+function arrival(){
+ if(!S.name||S.seen===today()||S.claimed)return;S.seen=today();save();
+ notify({title:'Daily Quest',body:`<p>The Daily Quest has arrived.</p><ul>${S.daily.map(d=>`<li>${esc(d.name)} <span class="meta" style="float:right">0 / ${d.target} ${esc(d.unit)}</span></li>`).join('')}</ul>
+  <p class="warn">Leaving it unfinished at midnight will trigger the Penalty.</p>`,btns:[['Accept','ok']],push:true});
+}
+
+/* render */
+function bar(v,max,cls=''){return`<div class="bar ${cls}"><i style="width:${Math.max(0,Math.min(100,v/max*100)).toFixed(1)}%"></i></div>`}
+function left(){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);const s=Math.max(0,Math.floor((m-n)/1000));return`${pad(Math.floor(s/3600))}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`}
+function render(){
+ const r=rankOf(S.level), title=ACH.find(a=>a[0]===S.title);
+ $('#hdr').innerHTML=`<span>Player <b>${esc(S.name||'—')}</b></span><span>LV <b>${S.level}</b></span><span>Rank <b>${r[0]}</b></span><span>Gold <b>${S.gold}</b></span><span>Reset in <b id="hT">${left()}</b></span>`;
+ $('#pen').innerHTML=S.penalty?`<div class="win red pbanner"><div><h3>Penalty active</h3><p>Penalty Quest: <b>${esc(S.penalty.task)}</b></p><p class="meta" style="color:#ffb3bd">All XP gains are halved until you clear it.</p></div><button class="btn red" data-a="penok">I cleared the Penalty Quest</button></div>`:'';
+ /* daily */
+ const done=S.daily.filter(d=>d.prog>=d.target).length;
+ $('#dailyWin').innerHTML=`<div class="nh"><span><i class="ex">!</i>Daily Quest</span></div>
+  <p class="sub">Train every day to grow stronger · ${done}/${S.daily.length} complete <button class="btn sm" data-a="edit" style="margin-left:8px">${editing?'Done editing':'Edit quests'}</button></p>
+  ${editing?S.daily.map(d=>`<div class="edit" data-id="${d.id}"><input data-f="name" value="${esc(d.name)}" aria-label="Task name" maxlength="40"><input data-f="target" type="number" min="1" value="${d.target}" aria-label="Target"><input data-f="unit" value="${esc(d.unit)}" aria-label="Unit" maxlength="12"><select data-f="stat" aria-label="Stat">${Object.keys(STATS).map(k=>`<option value="${k}" ${k===d.stat?'selected':''}>${STATS[k][0]}</option>`).join('')}</select><button class="btn red sm" data-a="deld" data-id="${d.id}" aria-label="Remove ${esc(d.name)}">✕</button></div>`).join('')+`<div class="add"><button class="btn" data-a="addd">+ Add task</button></div><p class="note">Each task raises its linked stat by 1 when the whole Daily Quest is cleared.</p>`
+  :S.daily.length?S.daily.map(d=>{const ok=d.prog>=d.target,step=d.target>=20?Math.round(d.target/10):1;return`<div class="task ${ok?'done':''}">
+   <div class="tname">${ok?'✓ ':''}${esc(d.name)}<small>${STATS[d.stat][0]}</small></div>
+   <div class="ctl"><span class="count" style="align-self:center;margin-right:6px">[${d.prog}/${d.target}] ${esc(d.unit)}</span>
+   <button class="btn sm" data-a="dec" data-id="${d.id}" data-s="${step}" aria-label="Decrease ${esc(d.name)}">−</button><button class="btn sm" data-a="inc" data-id="${d.id}" data-s="${step}" aria-label="Increase ${esc(d.name)}">+${step>1?step:''}</button><button class="btn sm" data-a="fin" data-id="${d.id}" aria-label="Complete ${esc(d.name)}" ${ok?'disabled':''}>✓</button></div>
+   ${bar(d.prog,d.target,'thin')}</div>`}).join(''):'<p class="empty">No daily tasks. Tap Edit quests to add some.</p>'}
+  ${S.claimed?`<div class="cleared">Daily Quest cleared · streak ${S.streak}</div><div class="timer"><div class="meta">Next quest arrives in</div><div class="t" id="dT">${left()}</div></div>`
+   :`<div class="timer"><div class="meta">Time remaining</div><div class="t" id="dT">${left()}</div><div class="warn">Leaving the quest unfinished at midnight will trigger the Penalty.</div></div>`}`;
+ /* status */
+ const mh=maxHp(),mm=maxMp(),nd=need(S.level);S.hp=Math.min(S.hp,mh);S.mp=Math.min(S.mp,mm);
+ $('#statusWin').innerHTML=`<div class="nh"><span>Status</span></div>
+  <div class="shead"><div class="lv"><div class="n">${S.level}</div><small>LEVEL</small></div>
+  <div class="who">Name<b>${esc(S.name||'—')}</b>Class: ${r[2]}<br>Title: ${title?`<span style="color:var(--gold)">${esc(title[1])}</span>`:'None'}</div>
+  <div class="rank" title="Rank"><span>${r[0]}</span></div></div>
+  <div class="lbl"><span>HP</span><b>${Math.round(S.hp)} / ${mh}</b></div>${bar(S.hp,mh,'hp')}
+  <div class="lbl"><span>MP</span><b>${Math.round(S.mp)} / ${mm}</b></div>${bar(S.mp,mm,'mp')}
+  <div class="lbl"><span>EXP</span><b>${S.xp} / ${nd}</b></div>${bar(S.xp,nd)}
+  <div class="kv"><div><b>${S.streak}</b><span>day streak</span></div><div><b>${S.best}</b><span>best streak</span></div><div><b style="color:var(--gold)">${S.gold}</b><span>gold</span></div></div>
+  <div class="cond ${S.penalty?'bad':''}">Condition: ${S.penalty?'Penalty (XP ×0.5)':'Normal'}</div>
+  <p class="note">Next rank: ${(RANKS.find(x=>x[1]>S.level)||['—','—'])[0]} at level ${(RANKS.find(x=>x[1]>S.level)||[0,'max'])[1]}</p>`;
+ /* stats */
+ $('#statsWin').innerHTML=`<div class="nh"><span>Stats</span></div><div class="stats">${Object.entries(STATS).map(([k,[a,n]])=>`<div class="stat"><div><b>${a}: ${S.stats[k]}</b><span>${n}</span></div><button class="btn sm" data-a="stat" data-k="${k}" ${S.points?'':'disabled'} aria-label="Add a point to ${n}">+</button></div>`).join('')}</div>
+  <p class="pts">Available points: <b>${S.points}</b></p><p class="note">Level ups give 3 points. Clearing the Daily Quest raises each linked stat by 1. VIT raises max HP, INT raises max MP.</p>`;
+ /* side quests */
+ $('#sq').innerHTML=S.quests.length?S.quests.map(q=>`<div class="row"><span class="qr ${q.rank}">${q.rank}</span><div class="grow">${esc(q.name)}<div class="meta">+${QR[q.rank][0]} XP · +${QR[q.rank][1]} gold</div></div><button class="btn sm" data-a="sqdone" data-id="${q.id}">Clear</button><button class="btn sm red" data-a="sqdel" data-id="${q.id}" aria-label="Delete quest">✕</button></div>`).join(''):'<p class="empty">No side quests. Add one below.</p>';
+ $('#shop').innerHTML=S.shop.length?S.shop.map(i=>`<div class="row"><div class="grow">${esc(i.name)}<div class="meta">${i.cost} gold</div></div><button class="btn sm" data-a="buy" data-id="${i.id}" ${S.gold>=i.cost?'':'disabled'}>Buy</button><button class="btn sm red" data-a="shdel" data-id="${i.id}" aria-label="Delete reward">✕</button></div>`).join(''):'<p class="empty">No rewards yet.</p>';
+ $('#ach').innerHTML=ACH.map(([id,n,d])=>{const has=S.titles.includes(id);return`<button data-a="title" data-id="${id}" class="${S.title===id?'on':''}" ${has?'':'disabled'}><b>${has?esc(n):'???'}</b><span>${esc(d)}</span></button>`}).join('');
+ $('#log').innerHTML=S.log.length?S.log.map(l=>{const d=new Date(l.t);return`<div><time>${d.toLocaleDateString(undefined,{month:'short',day:'numeric'})} ${pad(d.getHours())}:${pad(d.getMinutes())}</time>${esc(l.msg)}</div>`}).join(''):'<p class="empty">Nothing yet.</p>';
+ $('#soundBtn').textContent='Sound: '+(S.sound?'on':'off');
+ if(document.activeElement!==$('#nameIn'))$('#nameIn').value=S.name;
+}
+
+/* events */
+const byId=(arr,id)=>arr.find(x=>x.id===id);
+document.addEventListener('click',e=>{
+ const m=e.target.closest('[data-m]');
+ if(m&&curN){const [,a]=curN._btns[+m.dataset.m];const n=curN;curN=null;if(n.on)n.on(a);nextN();return}
+ const b=e.target.closest('[data-a]');if(!b)return;
+ const a=b.dataset.a,id=b.dataset.id;
+ if(a==='inc'||a==='dec'){const t=byId(S.daily,id);setProg(t,t.prog+(a==='inc'?1:-1)*+b.dataset.s)}
+ else if(a==='fin'){const t=byId(S.daily,id);setProg(t,t.target)}
+ else if(a==='edit'){editing=!editing;if(!editing&&!S.claimed&&S.daily.length&&S.daily.every(d=>d.prog>=d.target))claimDaily();save();render()}
+ else if(a==='deld'){S.daily=S.daily.filter(d=>d.id!==id);save();render()}
+ else if(a==='addd'){S.daily.push(T('New task',1,'times','str'));save();render()}
+ else if(a==='stat'){if(S.points>0){S.points--;S.stats[b.dataset.k]++;save();render()}}
+ else if(a==='sqdone'){const q=byId(S.quests,id);S.quests=S.quests.filter(x=>x!==q);S.sideDone++;S.gold+=QR[q.rank][1];S.hp=Math.min(maxHp(),S.hp+maxHp()*.1);log(`Side quest cleared [${q.rank}]: ${q.name}`);gain(QR[q.rank][0],'Side quest');checkAch();save();render()}
+ else if(a==='sqdel'){S.quests=S.quests.filter(x=>x.id!==id);save();render()}
+ else if(a==='buy'){const i=byId(S.shop,id);if(S.gold>=i.cost){S.gold-=i.cost;log(`Purchased: ${i.name}`);notify({title:'Purchase complete',body:`<p>You bought</p><div class="big" style="font-size:30px">${esc(i.name)}</div><p class="meta">−${i.cost} gold. Enjoy it, you earned it.</p>`});save();render()}}
+ else if(a==='shdel'){S.shop=S.shop.filter(x=>x.id!==id);save();render()}
+ else if(a==='title'){S.title=S.title===id?'':id;save();render()}
+ else if(a==='penok'){notify({title:'Penalty Quest',kind:'red',body:`<p>Confirm that you completed:</p><p style="font-size:20px;font-weight:700">${esc(S.penalty.task)}</p><p class="meta">The System trusts the Player. Be honest.</p>`,btns:[['Yes, it is done','y'],['Not yet','n']],
+  on:x=>{if(x!=='y')return;S.penalty=null;S.penCleared++;log('Penalty Quest cleared');toast('Penalty lifted');gain(20,'Penalty cleared');save();render()}})}
+ else if(a==='rename'){const v=$('#nameIn').value.trim();if(v){S.name=v;save();render();toast('Name updated')}}
+ else if(a==='sound'){S.sound=!S.sound;save();render()}
+ else if(a==='nperm'){if(canN())Notification.requestPermission().then(p=>{nStatus();if(p==='granted')pushN('Notifications linked','The System will now alert you about quests, warnings and penalties.')})}
+ else if(a==='ntest'){pushN('Warning','The Daily Quest is incomplete. Finish it before midnight or face the Penalty.').then(ok=>toast(ok?'Test alert sent':'Notifications are not on yet'));notify({title:'Warning',kind:'red',body:'<p>This is how the System warns you.</p><p>The Daily Quest is incomplete. Finish it before midnight or face the Penalty.</p>'})}
+ else if(a==='ics'){downloadICS();toast('Calendar alerts created')}
+ else if(a==='copy'){const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));const ta=$('#impIn');
+  navigator.clipboard?.writeText(code).then(()=>toast('Save code copied'),()=>{ta.value=code;ta.select();toast('Select and copy the code below')})??(ta.value=code,ta.select())}
+ else if(a==='import'){try{const d=JSON.parse(decodeURIComponent(escape(atob($('#impIn').value.trim()))));if(!d.v||!d.stats)throw 0;S=Object.assign(fresh(),d);$('#impIn').value='';rollover();save();render();toast('Save restored')}catch(err){toast('That save code is not valid')}}
+ else if(a==='reset'){notify({title:'Warning',kind:'red',body:'<p>Erase all progress, levels, stats and quests?</p><p class="meta">This cannot be undone unless you have a save code.</p>',btns:[['Erase everything','y'],['Cancel','n']],on:x=>{if(x==='y'){S=fresh();save();render();awaken()}}})}
+});
+[['tArrive','arrive'],['tWarn','warn'],['tFinal','final']].forEach(([id,k])=>$('#'+id).addEventListener('change',e=>{if(e.target.value){S.alerts[k]=e.target.value;save()}}));
+document.addEventListener('change',e=>{const w=e.target.closest('.edit');if(!w)return;const t=byId(S.daily,w.dataset.id),f=e.target.dataset.f;
+ if(f==='target'){t.target=Math.max(1,Math.round(+e.target.value||1));t.prog=Math.min(t.prog,t.target)}else t[f]=f==='stat'?e.target.value:e.target.value.trim()||t[f];save()});
+$('#sqf').addEventListener('submit',e=>{e.preventDefault();const n=$('#sqName').value.trim();if(!n)return;S.quests.push({id:uid(),name:n,rank:$('#sqRank').value});$('#sqName').value='';save();render()});
+$('#shf').addEventListener('submit',e=>{e.preventDefault();const n=$('#shName').value.trim(),c=Math.max(1,Math.round(+$('#shCost').value||0));if(!n)return;S.shop.push({id:uid(),name:n,cost:c});$('#shName').value='';save();render()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='awName'){e.preventDefault();$('#modal [data-m]').click()}});
+
+function awaken(){
+ notify({title:'Notification',body:`<p>A System has bonded to you.</p><p>From today, your daily life is your training ground. Clear quests to grow. Fail them and pay the price.</p>
+  <p style="margin-top:16px"><input id="awName" placeholder="Enter your name" aria-label="Your name" maxlength="30" style="width:100%;text-align:center"></p>`,btns:[['Accept','ok']],
+  on:()=>{const v=($('#awName')?.value||'').trim();S.name=v||'Player';log(`${S.name} became a Player`);save();render();
+   notify({title:'Welcome',kind:'up',body:`<p>Registration complete.</p><div class="big" style="font-size:40px">${esc(S.name)}</div><p>Level 1 · E-Rank</p>`});arrival()}});
+}
+
+function tick(){const l=left();const a=$('#hT'),b=$('#dT');if(a)a.textContent=l;if(b)b.textContent=l}
+function start(){
+ S=load()||(window.claude?.hot?.data?.v?window.claude.hot.data:null)||fresh();
+ S=Object.assign(fresh(),S);
+ window.claude?.hot?.snapshot?.(()=>S);
+ S.alerts=Object.assign(fresh().alerts,S.alerts);
+ $('#tArrive').value=S.alerts.arrive;$('#tWarn').value=S.alerts.warn;$('#tFinal').value=S.alerts.final;
+ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+ rollover();render();nStatus();
+ if(!S.name)awaken();else{arrival();checkWarn()}
+ setInterval(tick,1000);
+ setInterval(()=>{if(rollover()){render();arrival()}checkWarn()},20000);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(rollover()){render();arrival()}checkWarn();nStatus()});
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start();
+}
+</script>
+</body>
+</html>
